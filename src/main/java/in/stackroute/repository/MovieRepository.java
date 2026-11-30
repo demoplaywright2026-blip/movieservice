@@ -15,5 +15,7 @@ public interface MovieRepository extends JpaRepository<Movie,Long> {
      boolean existsByTitle(String title);
      List<Movie> getMoviesByGenre(String genre);
 
+     Optional<Movie> findByTitle(String title);
+
 
 }

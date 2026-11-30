@@ -146,4 +146,17 @@ public class MovieController {
 
     }
 
+    @GetMapping(
+            value = "/movies/title/{title}"
+
+    )    // here genre is a Path Parameter which is Attached to the URL
+
+    public ResponseEntity<MovieResponseDTO> getMovieByTitle(
+
+            @PathVariable("title") String title) throws MovieNotFoundException {
+        return ResponseEntity.ok(movieService.getMovieByTitle(title));
+    }
+
+
+
 }

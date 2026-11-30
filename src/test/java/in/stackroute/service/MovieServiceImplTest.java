@@ -249,6 +249,32 @@ class MovieServiceImplTest {
         }
     }
 
+//    fineMovieByTitle(String title)
+
+
+    @Nested
+    @DisplayName("getMovieByTitle")
+    class GetMovieByTitle {
+
+        @Test
+        @DisplayName("returns movies matching the title")
+        void getMovieByGenre_shouldReturnMatchingMovies() throws MovieNotFoundException {
+            when(movieRepository.findByTitle("Kantara")).thenReturn(Optional.ofNullable(movie1));
+
+            MovieResponseDTO result = movieService.getMovieByTitle("Kantara");
+
+            assertNotNull(result);
+            assertEquals("Kantara", result.title());
+            verify(movieRepository).findByTitle("Kantara");
+        }
+    }
+
+
+
+
+
+
+
     @Nested
     @DisplayName("updateMovie")
     class UpdateMovie {

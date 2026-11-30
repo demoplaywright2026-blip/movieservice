@@ -63,6 +63,38 @@ class MovieRepositoryTest {
         assertTrue(movieRepository.existsByTitle("Inception"));
     }
 
+//    Get Movies By Title
+
+    @Test
+    @DisplayName("findByTile returns Movie based on the title")
+    void findByTitle_shouldReturnMoviewhenValidTitleisGiven() {
+
+        Optional<Movie>  movieOptional=movieRepository.findByTitle("Inception");
+
+        assertTrue(movieOptional.isPresent());
+
+        assertEquals("Inception",movieOptional.get().getTitle());
+
+
+    }
+
+    @Test
+    @DisplayName("findByTile returns false when the movie title is give as empty")
+    void findByTitle_shouldReturnMoviewhenTitleisGivenasEmpty() {
+
+        Optional<Movie>  movieOptional=movieRepository.findByTitle("");
+
+        assertTrue(movieOptional.isEmpty());
+
+
+
+
+    }
+
+
+
+
+
     @Test
     @DisplayName("existsByTitle returns false for an unknown title")
     void existsByTitle_shouldReturnFalseForUnknownTitle() {
