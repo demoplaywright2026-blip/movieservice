@@ -18,7 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.Path;
+//import jakarta.ws.rs.Path;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,6 +26,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Tag(
         name = "Movies",
@@ -50,9 +51,10 @@ public class MovieController {
      * Hidden from Swagger because this is not a business API.
      */
     @Hidden
-    @GetMapping("/hello")
-    public String server() {
-        return "Movie Services is up and Running";
+    @GetMapping("/health")
+    public Map<String,String> server() {
+        return Map.of("status","up",
+                "message","Movie Services is up and Running");
     }
 
 
