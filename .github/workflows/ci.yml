@@ -1,7 +1,78 @@
-## Name shown in the GitHub Actions tab
+### Name shown in the GitHub Actions tab
+##name: Spring Boot CI Pipeline
+##
+### Triggers: run on pushes and pull requests targeting the master branch
+##on:
+##  push:
+##    branches: [ main ]
+##  pull_request:
+##    branches: [ main ]
+##
+##jobs:
+##  build:
+##    # Run the job on the latest Ubuntu runner provided by GitHub
+##    runs-on: ubuntu-latest
+##
+##    # Service containers that run alongside the job (used by integration tests)
+##    services:
+##      postgres:
+##        # Official PostgreSQL image (pin a major version for reproducible builds)
+##        image: postgres:18
+##        # Expose the container's port 5432 on the runner's localhost:5432
+##        ports:
+##          - 5432:5432
+##        # Environment variables used by the Postgres image to initialise the database
+##        env:
+###          POSTGRES_USER: postgres
+###          POSTGRES_PASSWORD: password
+##          POSTGRES_USER: ${{vars.DB_USERNAME}}
+##          POSTGRES_PASSWORD: ${{secrets.DB_PASSWORD}}
+##          POSTGRES_DB: amoviedb
+##        # Health check so the steps only start once Postgres is ready to accept connections
+##        options: >-
+##          --health-cmd="pg_isready -U postgres -d amoviedb"
+##          --health-interval=10s
+##          --health-timeout=5s
+##          --health-retries=5
+##
+##    # Environment variables available to every step; Spring Boot picks these up
+##    # automatically and they override values in application.properties/yml
+##    env:
+##      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/amoviedb
+##      SPRING_DATASOURCE_USERNAME: ${{vars.DB_USERNAME}}
+##      SPRING_DATASOURCE_PASSWORD: ${{secrets.DB_PASSWORD}}
+##
+##    steps:
+##      # Step 1: Check out the repository so the workflow can access the source code
+##      - name: Checkout repository
+##        uses: actions/checkout@v4
+##
+##      # Step 2: Install JDK 21 (Eclipse Temurin) and cache Maven dependencies
+##      #         between runs to speed up builds
+##      - name: Set up JDK 21
+##        uses: actions/setup-java@v4
+##        with:
+##          java-version: '21'
+##          distribution: 'temurin'
+##          cache: maven
+##
+##      # Step 3: Compile, run unit + integration tests, and package the app.
+##      #         -B runs Maven in batch (non-interactive) mode for cleaner CI logs.
+##      #         'verify' already runs the 'test' phase, so no separate test step is needed.
+##      - name: Build and test with Maven
+##        run: mvn -B clean verify
+##
+##     # Step 4 (optional): Upload the built JAR so it can be downloaded from the run summary
+##      - name: Upload build artifact
+##        uses: actions/upload-artifact@v4
+##        with:
+##          name: app-jar
+##          path: target/*.jar
+#
+#
+#
 #name: Spring Boot CI Pipeline
 #
-## Triggers: run on pushes and pull requests targeting the master branch
 #on:
 #  push:
 #    branches: [ main ]
@@ -10,66 +81,37 @@
 #
 #jobs:
 #  build:
-#    # Run the job on the latest Ubuntu runner provided by GitHub
 #    runs-on: ubuntu-latest
 #
-#    # Service containers that run alongside the job (used by integration tests)
-#    services:
-#      postgres:
-#        # Official PostgreSQL image (pin a major version for reproducible builds)
-#        image: postgres:18
-#        # Expose the container's port 5432 on the runner's localhost:5432
-#        ports:
-#          - 5432:5432
-#        # Environment variables used by the Postgres image to initialise the database
-#        env:
-##          POSTGRES_USER: postgres
-##          POSTGRES_PASSWORD: password
-#          POSTGRES_USER: ${{vars.DB_USERNAME}}
-#          POSTGRES_PASSWORD: ${{secrets.DB_PASSWORD}}
-#          POSTGRES_DB: amoviedb
-#        # Health check so the steps only start once Postgres is ready to accept connections
-#        options: >-
-#          --health-cmd="pg_isready -U postgres -d amoviedb"
-#          --health-interval=10s
-#          --health-timeout=5s
-#          --health-retries=5
-#
-#    # Environment variables available to every step; Spring Boot picks these up
-#    # automatically and they override values in application.properties/yml
-#    env:
-#      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/amoviedb
-#      SPRING_DATASOURCE_USERNAME: ${{vars.DB_USERNAME}}
-#      SPRING_DATASOURCE_PASSWORD: ${{secrets.DB_PASSWORD}}
-#
 #    steps:
-#      # Step 1: Check out the repository so the workflow can access the source code
+#      # Checkout source code
 #      - name: Checkout repository
 #        uses: actions/checkout@v4
 #
-#      # Step 2: Install JDK 21 (Eclipse Temurin) and cache Maven dependencies
-#      #         between runs to speed up builds
+#      # Configure Java 21
 #      - name: Set up JDK 21
 #        uses: actions/setup-java@v4
 #        with:
 #          java-version: '21'
-#          distribution: 'temurin'
+#          distribution: temurin
 #          cache: maven
 #
-#      # Step 3: Compile, run unit + integration tests, and package the app.
-#      #         -B runs Maven in batch (non-interactive) mode for cleaner CI logs.
-#      #         'verify' already runs the 'test' phase, so no separate test step is needed.
+#      # Activate test profile
+#      - name: Configure Test Environment
+#        run: echo "SPRING_PROFILES_ACTIVE=test" >> $GITHUB_ENV
+#
+#      # Execute unit and integration tests
 #      - name: Build and test with Maven
 #        run: mvn -B clean verify
 #
-#     # Step 4 (optional): Upload the built JAR so it can be downloaded from the run summary
+#      # Upload generated JAR
 #      - name: Upload build artifact
 #        uses: actions/upload-artifact@v4
 #        with:
 #          name: app-jar
 #          path: target/*.jar
-
-
+#
+#
 
 name: Spring Boot CI Pipeline
 
@@ -79,16 +121,18 @@ on:
   pull_request:
     branches: [ main ]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      # Checkout source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Configure Java 21
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -96,37 +140,35 @@ jobs:
           distribution: temurin
           cache: maven
 
-      # Activate test profile
-      - name: Configure Test Environment
+      - name: Configure test environment
         run: echo "SPRING_PROFILES_ACTIVE=test" >> $GITHUB_ENV
 
-      # Execute unit and integration tests
       - name: Build and test with Maven
         run: mvn -B clean verify
 
-      # Upload generated JAR
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-jar
           path: target/*.jar
-            
-            # Step 6: Set up Docker Buildx
-                  - name: Set up Docker Buildx
-                  uses:
-                  docker/setup-buildx-action@v3
 
-            # Step 7: Login to Docker Hub
-      - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '21', cache: maven }
-      - run: mvn -B verify            # tests must pass first
-      - uses: docker/login-action@v4
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> $GITHUB_ENV
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: demodemoplaywright2026
-          password: Niit%123
-      - uses: docker/build-push-action@v7
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
         with:
-          push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
